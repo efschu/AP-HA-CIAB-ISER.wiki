@@ -25,23 +25,31 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   ubuntu 18.04 (4.15.0-50-generic)
 -   MLNX_OFED_LINUX-4.3 (kernel inbox driver does not allow setting RoCE version, using version 4.5 brings up errors on building SCST, this maybe gets fixed in future)
 
-```Because all of my initiators and forsure the target would support RoCEv2, it automaticaly handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 on either initiator or target, but the inbox/OFED driver of my ConnectX-4 cards on the esxi hosts does not support setting the RoCE version manualy, so we must use the linux OFED driver to set this correctly.```
+```
+Because all of my initiators and forsure the target would support RoCEv2, it automaticaly handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 on either initiator or target, but the inbox/OFED driver of my ConnectX-4 cards on the esxi hosts does not support setting the RoCE version manualy, so we must use the linux OFED driver to set this correctly.
+```
 
 -   SCST 3.4
 
-```I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug, I think LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1, but as the design of not beeing run in kernelspace it produces higher load/lower performance```
+```
+I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug, I think LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1, but as the design of not beeing run in kernelspace it produces higher load/lower performance
+```
 
 -   ZFS 0.8
 
-```for it's reliability and not bad performance```
+```
+for it's reliability and not bad performance
+```
 
 -   Pacemaker and Corosync for cluster configuration:
 
-```stonith:fence_ipmilan
+```
+stonith:fence_ipmilan
 ocf:heartbeat:IPaddr2
 ocf:heartbeat:ZFS
 ocf:heartbeat:scst_init
-ocf:heartbeat:SCSTLun```
+ocf:heartbeat:SCSTLun
+```
 
 #### Design:
 
@@ -57,40 +65,54 @@ ocf:heartbeat:SCSTLun```
 -   setup ubuntu on both nodes
 -   install ZFS, either use *older* version of 18.04 repo
 
-```sudo apt-get install zfsutils-linux ```
+```
+sudo apt-get install zfsutils-linux 
+```
 
 -   or add dkms ppa
 
-```sudo add-apt-repository ppa:jonathonf/zfs
+```
+sudo add-apt-repository ppa:jonathonf/zfs
 sudo apt-get update
-apt install zfs-dkms```
+apt install zfs-dkms
+```
 
 -   download an install MLNX_OFED_LINUX-4.3 on both nodes
 -   create/modify /etc/modprobe.d/mlx4_core.conf
 
-```options mlx4_core roce_mode=1```
+```
+options mlx4_core roce_mode=1
+```
 
 -   either download SCST sources or add the ppa on both nodes
 
-```add-apt-repository ppa:scst/3.4.x
+```
+add-apt-repository ppa:scst/3.4.x
 apt-get update
-apt-get install scstadmin scst-dkms```
+apt-get install scstadmin scst-dkms
+```
 
 -   install RHEL cluster suite on both nodes
 
-```apt install pcs fence-agents```
+```
+apt install pcs fence-agents
+```
 
 -   start pacemaker/corosync on both nodes
 
-```systemctl enable pcsd
+```
+systemctl enable pcsd
 systemctl enable corosync
 systemctl enable pacemaker
-systemctl start pcsd```
+systemctl start pcsd
+```
 
 -   I'd like to use ifupdown over netplan.io
 
-```sudo apt install ifupdown
-sudo apt -y purge netplan.io```
+```
+sudo apt install ifupdown
+sudo apt -y purge netplan.io
+```
 
 
 
@@ -101,83 +123,93 @@ sudo apt -y purge netplan.io```
 -   edit /etc/systemd/resolved.conf and uncomment the following line and change to your DNS on both nodes
 
 
-```DNS=8.8.8.8 1.1.1.1 8.8.4.4```
+```
+DNS=8.8.8.8 1.1.1.1 8.8.4.4
+```
 
 
 -   restart resolved on both nodes
 
-```systemctl restart systemd-resolved.service```
+```
+systemctl restart systemd-resolved.service
+```
 
 -   get ocf:heartbeat:ZFS on both nodes
 
-```cd /usr/lib/ocf/resource.d/heartbeat/
+```
+cd /usr/lib/ocf/resource.d/heartbeat/
 wget [`https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS`](https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS)
-chmod +x ZFS```
+chmod +x ZFS
+```
 
 -   I'm using a little modified version of ocf:heartbeat:SCSTLun create the file /usr/lib/ocf/resource.d/heartbeat/SCSTLun on both nodes (I have hardcoded the threads_num to my hardware, but you can do a little modification and use the output of nproc instead, therefor you must modify the following line and replace 32 with the output of nproc
 
-`echo 32 > "${ISCSI_BASE}/${OCF_RESKEY_target_iqn}/luns/${OCF_RESKEY_lun}/device/threads_num"`
-
+```
+echo 32 > "${ISCSI_BASE}/${OCF_RESKEY_target_iqn}/luns/${OCF_RESKEY_lun}/device/threads_num"
+```
 -   get ocf:heartbeat:SCSTLun on both nodes
 
-`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun)
-
-`chmod +x /usr/lib/ocf/resource.d/heartbeat/SCSTLun`
+```
+wget [`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun)
+chmod +x /usr/lib/ocf/resource.d/heartbeat/SCSTLun
+```
 
 -   get ocf:heartbeat:scst_init on both nodes
 
-`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init)
-
-`chmod +x /usr/lib/ocf/resource.d/heartbeat/scst_init`
+```
+wget [`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init)
+chmod +x /usr/lib/ocf/resource.d/heartbeat/scst_init
+```
 
 -   I found ocf:heartbeat:SCSTTarget script but it did not work, and after a while I skipped to debug and wrote my own script create /usr/lib/ocf/resource.d/heartbeat/scst_init on both nodes
 -   this script only takes care of starting/stopping/monitoring scst, you have to setup your targets and portals configuration in /etc/scst.conf manualy on both nodes, change the target name/ip addresses to your specific
 
 ##### /etc/scst.conf
 
-`cd /etc/`
-
-`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf)
-
+```
+cd /etc/
+wget [`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf)
+```
 -   create your ZFS and zvols on primary node
 
-`zpool create RAIDZ -o ashift=13 -o autoexpand=on -o autoreplace=on -o cachefile=none -O compression=lz4 -O checksum=on -O recordsize=128k -O mountpoint=none raidz2 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200290 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200291 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200293 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200314 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200317 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200324 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200407 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200409 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200410 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200419 -f`
+```
+zpool create RAIDZ -o ashift=13 -o autoexpand=on -o autoreplace=on -o cachefile=none -O compression=lz4 -O checksum=on -O recordsize=128k -O mountpoint=none raidz2 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200290 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200291 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200293 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200314 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200317 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200324 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200407 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200409 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200410 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200419 -f
+```
 
 -   if your data is important then you should set
 
-`zfs set sync=always RAIDZ`
+```
+zfs set sync=always RAIDZ
+```
 
 -   create your zvols
 
-`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun1`
-
-`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun2`
-
-`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun3`
-
-`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun4`
-
-`zpool export RAIDZ`
+```
+zfs create -b 32k -V 5450G -s RAIDZ/vol-lun1
+zfs create -b 32k -V 5450G -s RAIDZ/vol-lun2
+zfs create -b 32k -V 5450G -s RAIDZ/vol-lun3
+zfs create -b 32k -V 5450G -s RAIDZ/vol-lun4
+zpool export RAIDZ
+```
 
 -   set password for user hacluster on both nodes:
 
-`passwd hacluster`
+```
+passwd hacluster
+```
 
 -   modify /etc/hosts on both nodes
-
-`10.10.253.1     san-master-heartbeat`
-
-`10.10.253.2     san-slave-heartbeat`
-
-`10.10.254.1     san-master`
-
-`10.10.254.2     san-slave`
+```
+10.10.253.1     san-master-heartbeat
+10.10.253.2     san-slave-heartbeat
+10.10.254.1     san-master
+10.10.254.2     san-slave
 
 -   create cluster on primary node
-
-`pcs cluster auth san-master san-slave`
-`pcs cluster setup --start --name iser-san san-master,san-master-heartbeat san-slave,san-slave-heartbeat --force`
-
+```
+pcs cluster auth san-master san-slave
+pcs cluster setup --start --name iser-san san-master,san-master-heartbeat san-slave,san-slave-heartbeat --force
+```
 -   I'm providing my config files for the cluster /var/lib/pacemaker/cib/cib.xml and /etc/corosync/corosync.conf (if you have setup/named everything like I did, you may copy/paste them to your nodes, but I recommend in setting it up manualy)
 
 ##### /etc/corosync/corosync.conf
@@ -195,29 +227,19 @@ chmod +x ZFS```
 
 -   I have not set everything on console, but on the mgmt webinterface which is on <https://x.x.x.x:2224/> with login hacluster/yourpassword
 -   for basic setup do following (the ipaddr in fence_ipmilan must match your ipmi address of the corresponding node):
-
-`pcs property set no-quorum-policy=ignore`
-
-`apt install ipmitool`
-
-`pcs stonith create fence_ipmi_san-master fence_ipmilan pcmk_host_list=`“`san-master`”` ipaddr=`“`192.168.22.12`”` login=ADMIN passwd=ADMIN lanplus=true power_wait=4 delay=15 op monitor interval=30s`
-
-`pcs stonith create fence_ipmi_san-slave fence_ipmilan pcmk_host_list=`“`san-slave`”` ipaddr=`“`192.168.22.13`”` login=ADMIN passwd=ADMIN lanplus=true power_wait=4 op monitor interval=30s`
-
-`pcs property set stonith-enabled=true`
-
-`pcs stonith level add 1 san-master fenc_ipmi_san-master`
-
-`pcs stonith level add 1 san-slave fence_ipmi_san-slave`
-
-`pcs constraint location add lc_ipmi_san-master fence_ipmi_san-master san-master -INFINITY`
-
-`pcs constraint location add lc_ipmi_san-slave fence_ipmi_san-slave san-slave -INFINITY`
-
-`pcs resource create enp24s0-ip IPaddr2 ip=10.10.101.11 cidr_netmask=24 nic=enp24s0 --group group-ips`
-
-`pcs resource create enp134s0-ip IPaddr2 ip=10.10.103.11 cidr_netmask=24 nic=enp134s0 --group group-ips`
-
+```
+pcs property set no-quorum-policy=ignore
+apt install ipmitool
+pcs stonith create fence_ipmi_san-master fence_ipmilan pcmk_host_list=`“`san-master`”` ipaddr=`“`192.168.22.12`”` login=ADMIN passwd=ADMIN lanplus=true power_wait=4 delay=15 op monitor interval=30s
+pcs stonith create fence_ipmi_san-slave fence_ipmilan pcmk_host_list=`“`san-slave`”` ipaddr=`“`192.168.22.13`”` login=ADMIN passwd=ADMIN lanplus=true power_wait=4 op monitor interval=30s
+pcs property set stonith-enabled=true
+pcs stonith level add 1 san-master fenc_ipmi_san-master
+pcs stonith level add 1 san-slave fence_ipmi_san-slave
+pcs constraint location add lc_ipmi_san-master fence_ipmi_san-master san-master -INFINITY
+pcs constraint location add lc_ipmi_san-slave fence_ipmi_san-slave san-slave -INFINITY
+pcs resource create enp24s0-ip IPaddr2 ip=10.10.101.11 cidr_netmask=24 nic=enp24s0 --group group-ips
+pcs resource create enp134s0-ip IPaddr2 ip=10.10.103.11 cidr_netmask=24 nic=enp134s0 --group group-ips
+```
 -   those addresses are the ones your initiators do connect to
 
 `pcs resource create RAIDZ ZFS pool=`“`RAIDZ`”` importargs=`“`-d`` ``/dev/disk/by-id/`”` op start timeout=`“`90`”` op stop timeout=`“`90`”` --group=group-zfs`
