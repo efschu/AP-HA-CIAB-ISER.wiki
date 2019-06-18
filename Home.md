@@ -254,7 +254,6 @@ pcs resource create lun1 SCSTLun target_iqn="iqn.2019-05.com.ubuntu:iSer.SAN" lu
 pcs resource create lun2 SCSTLun target_iqn="iqn.2019-05.com.ubuntu:iSer.SAN" lun="2" path="/dev/zvol/RAIDZ/vol-lun2" handler="vdisk_blockio" device_name="ZFSVDISK-LUN2" additional_parameters="rotational=0;thin_provisioned=0;nv_cache=0;write_through=0" --group group-luns
 pcs resource create lun3 SCSTLun target_iqn="iqn.2019-05.com.ubuntu:iSer.SAN" lun="3" path="/dev/zvol/RAIDZ/vol-lun3" handler="vdisk_blockio" device_name="ZFSVDISK-LUN3" additional_parameters="rotational=0;thin_provisioned=0;nv_cache=0;write_through=0" --group group-luns
 pcs resource create lun4 SCSTLun target_iqn="iqn.2019-05.com.ubuntu:iSer.SAN" lun="4" path="/dev/zvol/RAIDZ/vol-lun4" handler="vdisk_blockio" device_name="ZFSVDISK-LUN4" additional_parameters="rotational=0;thin_provisioned=0;nv_cache=0;write_through=0" --group group-luns
-pcs resource create scst scst_init
 ```
 
 -   now login to your cluster webinterface <https://x.x.x.x:2224/> with login hacluster/yourpassword
