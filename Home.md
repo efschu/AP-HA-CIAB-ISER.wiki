@@ -1,0 +1,474 @@
+ISCSI/iSER HA NVMe SAN
+======================
+
+### Requirements
+
+This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SAN, focused on iSER (RDMA), but can be used for simple iSCSI too. It's just a writedown on what I have done on my particular hardware based of:
+
+#### Hardware:
+
+-   SuperStorage 2029P-DN2R24L (dual node cluster-in-a-box for 24 U.2 Hot-swap dual-port NVMes)
+-   node1 2x Intel(R) Xeon(R) Silver 4108 CPU @ 1.80GHz 16C/32T + 192GB 2400MHz DDR4 LRDIMM (primary node)
+-   node2 2x Intel(R) Xeon(R) Bronze 3104 CPU @ 1.70GHz 12C/12T + 64GB 2133MHz DDR4 LRDIMM (“standby” node)
+-   each node root disk Intel(R) Optane(R) SSD 800P 58GB M.2
+-   each node has two internal nics directly connected “onboard” to each other, those are used for pacemaker/corosync
+-   each node has IPMI and two “external” 10GbE nics, those are used for configuration/maintenance and doing fence_ipmilan (STONITH)
+-   each node: 2x Mellanox ConnectX-3 Pro dual-ported 56GbE QSFP+
+-   2x Mellanox SX6012 (eth upgraded) 56GbE QSFP+ (does not support ECN, so I can only do RoCEv1)
+-   10x Samsung SSD PM1725a - dual ported NVMe with PLP (power loss protection)
+-   Mellanox ConnectX-4 VPI 100GbE on the initiator side
+
+#### Software:
+
+-   ubuntu 18.04 (4.15.0-50-generic)
+-   MLNX_OFED_LINUX-4.3 (kernel inbox driver does not allow setting RoCE version, using version 4.5 brings up errors on building SCST, this maybe gets fixed in future)
+
+`Because all of my initiators and forsure the target `“`would`”` support RoCEv2, it automaticaly handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 on either initiator or target, but the inbox/OFED driver of my ConnectX-4 cards on the esxi hosts does not support setting the RoCE version manualy, so we `**`must`**` use the linux OFED driver to set this correctly.`
+
+-   SCST 3.4
+
+`I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug, I `“`think`”` LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1, but as the design of not beeing run in kernelspace it produces higher load/lower performance`
+
+-   ZFS 0.8
+
+`for it's reliability and `*`not`*` `*`bad`*` performance`
+
+-   Pacemaker and Corosync for cluster configuration:
+
+`stonith:fence_ipmilan`
+
+`ocf:heartbeat:IPaddr2`
+
+`ocf:heartbeat:ZFS`
+
+`ocf:heartbeat:scst_init`
+
+`ocf:heartbeat:SCSTLun`
+
+#### Design:
+
+-   in situation of primary node *death* (or maintenance) the secondary (*standby*) node will STONITH on primary node and take over ZFS pools, IPs and *exports* the SCST targets
+-   Lossless network either with Globalpause for L2 based RoCEv1 or with PFC (priority flow control) and ECN (explicit congestion notification) for L3 based RoCEv2
+-   for HA I'm using two Switches, two Network cards each, to have at least one path left if the other dies
+-   working cluster configuration with STONITH, this is important because ZFS is not cluster aware, so be sure (and test a lot!) there is no chance to have a split-brain situation
+
+### Installation/Configuration
+
+#### SAN
+
+-   setup ubuntu on both nodes
+-   install ZFS, either use *older* version of 18.04 repo
+
+`sudo apt-get install zfsutils-linux `
+
+-   or add dkms ppa
+
+`sudo add-apt-repository ppa:jonathonf/zfs`
+
+`sudo apt-get update`
+
+`apt install zfs-dkms`
+
+-   download an install MLNX_OFED_LINUX-4.3 on both nodes
+-   create/modify /etc/modprobe.d/mlx4_core.conf
+
+`options mlx4_core roce_mode=1`
+
+-   either download SCST sources or add the ppa on both nodes
+
+`add-apt-repository ppa:scst/3.4.x`
+
+`apt-get update`
+
+`apt-get install scstadmin scst-dkms`
+
+-   install RHEL cluster suite on both nodes
+
+`apt install pcs fence-agents`
+
+-   start pacemaker/corosync on both nodes
+
+`systemctl enable pcsd`
+
+`systemctl enable corosync`
+
+`systemctl enable pacemaker`
+
+`systemctl start pcsd`
+
+-   I'd like to use ifupdown over netplan.io
+
+`sudo apt install ifupdown`
+
+`sudo apt -y purge netplan.io`
+
+
+
+-   edit/create /etc/network/interface on secondary node
+
+
+
+-   edit /etc/systemd/resolved.conf and uncomment the following line and change to your DNS on both nodes
+
+
+`DNS=8.8.8.8 1.1.1.1 8.8.4.4`
+
+
+-   restart resolved on both nodes
+
+`systemctl restart systemd-resolved.service`
+
+-   get ocf:heartbeat:ZFS on both nodes
+
+`cd /usr/lib/ocf/resource.d/heartbeat/`
+
+`wget `[`https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS`](https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS)
+
+`chmod +x ZFS`
+
+`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun)
+
+`chmod +x /usr/lib/ocf/resource.d/heartbeat/SCSTLun`
+
+`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init)
+
+`chmod +x /usr/lib/ocf/resource.d/heartbeat/scst_init`
+
+##### /etc/scst.conf
+
+-   this script only takes care of starting/stopping/monitoring scst, you have to setup your targets and portals configuration in /etc/scst.conf manualy on both nodes, change the target name/ip addresses to your specific
+
+`cd /etc/`
+
+`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf)
+
+-   create your ZFS and zvols on primary node
+
+`zpool create RAIDZ -o ashift=13 -o autoexpand=on -o autoreplace=on -o cachefile=none -O compression=lz4 -O checksum=on -O recordsize=128k -O mountpoint=none raidz2 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200290 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200291 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200293 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200314 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200317 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200324 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200407 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200409 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200410 nvme-SAMSUNG_MZWLL3T2HMJP-00003_S3HANX0M200419 -f`
+
+-   if your data is important then you should set
+
+`zfs set sync=always RAIDZ`
+
+-   create your zvols
+
+`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun1`
+
+`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun2`
+
+`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun3`
+
+`zfs create -b 32k -V 5450G -s RAIDZ/vol-lun4`
+
+`zpool export RAIDZ`
+
+-   set password for user hacluster on both nodes:
+
+`passwd hacluster`
+
+-   modify /etc/hosts on both nodes
+
+`10.10.253.1     san-master-heartbeat`
+
+`10.10.253.2     san-slave-heartbeat`
+
+`10.10.254.1     san-master`
+
+`10.10.254.2     san-slave`
+
+-   create cluster on primary node
+
+`pcs cluster auth san-master san-slave`
+`pcs cluster setup --start --name iser-san san-master,san-master-heartbeat san-slave,san-slave-heartbeat --force`
+
+-   I'm providing my config files for the cluster /var/lib/pacemaker/cib/cib.xml and /etc/corosync/corosync.conf (if you have setup/named everything like I did, you may copy/paste them to your nodes, but I recommend in setting it up manualy)
+
+##### /etc/corosync/corosync.conf
+
+-   /etc/corosync/corosync.conf
+
+
+
+##### /var/lib/pacemaker/cib/cib.xml
+
+-   /var/lib/pacemaker/cib/cib.xml
+
+
+##### Cluster Configuration
+
+-   I have not set everything on console, but on the mgmt webinterface which is on <https://x.x.x.x:2224/> with login hacluster/yourpassword
+-   for basic setup do following (the ipaddr in fence_ipmilan must match your ipmi address of the corresponding node):
+
+`pcs property set no-quorum-policy=ignore`
+
+`apt install ipmitool`
+
+`pcs stonith create fence_ipmi_san-master fence_ipmilan pcmk_host_list=`“`san-master`”` ipaddr=`“`192.168.22.12`”` login=ADMIN passwd=ADMIN lanplus=true power_wait=4 delay=15 op monitor interval=30s`
+
+`pcs stonith create fence_ipmi_san-slave fence_ipmilan pcmk_host_list=`“`san-slave`”` ipaddr=`“`192.168.22.13`”` login=ADMIN passwd=ADMIN lanplus=true power_wait=4 op monitor interval=30s`
+
+`pcs property set stonith-enabled=true`
+
+`pcs stonith level add 1 san-master fenc_ipmi_san-master`
+
+`pcs stonith level add 1 san-slave fence_ipmi_san-slave`
+
+`pcs constraint location add lc_ipmi_san-master fence_ipmi_san-master san-master -INFINITY`
+
+`pcs constraint location add lc_ipmi_san-slave fence_ipmi_san-slave san-slave -INFINITY`
+
+`pcs resource create enp24s0-ip IPaddr2 ip=10.10.101.11 cidr_netmask=24 nic=enp24s0 --group group-ips`
+
+`pcs resource create enp134s0-ip IPaddr2 ip=10.10.103.11 cidr_netmask=24 nic=enp134s0 --group group-ips`
+
+-   those addresses are the ones your initiators do connect to
+
+`pcs resource create RAIDZ ZFS pool=`“`RAIDZ`”` importargs=`“`-d`` ``/dev/disk/by-id/`”` op start timeout=`“`90`”` op stop timeout=`“`90`”` --group=group-zfs`
+
+`pcs resource create scst scst_init`
+`pcs resource create lun1 SCSTLun target_iqn=`“`iqn.2019-05.com.ubuntu:iSer.SAN`”` lun=`“`1`”` path=`“`/dev/zvol/RAIDZ/vol-lun1`”` handler=`“`vdisk_blockio`”` device_name=`“`ZFSVDISK-LUN1`”` additional_parameters=`“`rotational=0;thin_provisioned=0;nv_cache=0;write_through=0`”` --group group-luns`
+
+`pcs resource create lun2 SCSTLun target_iqn=`“`iqn.2019-05.com.ubuntu:iSer.SAN`”` lun=`“`2`”` path=`“`/dev/zvol/RAIDZ/vol-lun2`”` handler=`“`vdisk_blockio`”` device_name=`“`ZFSVDISK-LUN2`”` additional_parameters=`“`rotational=0;thin_provisioned=0;nv_cache=0;write_through=0`”` --group group-luns`
+
+`pcs resource create lun3 SCSTLun target_iqn=`“`iqn.2019-05.com.ubuntu:iSer.SAN`”` lun=`“`3`”` path=`“`/dev/zvol/RAIDZ/vol-lun3`”` handler=`“`vdisk_blockio`”` device_name=`“`ZFSVDISK-LUN3`”` additional_parameters=`“`rotational=0;thin_provisioned=0;nv_cache=0;write_through=0`”` --group group-luns`
+
+`pcs resource create lun4 SCSTLun target_iqn=`“`iqn.2019-05.com.ubuntu:iSer.SAN`”` lun=`“`4`”` path=`“`/dev/zvol/RAIDZ/vol-lun4`”` handler=`“`vdisk_blockio`”` device_name=`“`ZFSVDISK-LUN4`”` additional_parameters=`“`rotational=0;thin_provisioned=0;nv_cache=0;write_through=0`”` --group group-luns`
+
+`pcs resource create scst scst_init`
+
+-   now login to your cluster webinterface <https://x.x.x.x:2224/> with login hacluster/yourpassword
+-   select your cluster name
+-   under cluster properties-&gt;advanced settings set cluster-recheck-interval to 15s
+-   under resources select group-ips and add/change following:
+
+`Resource Location Preferences`
+
+`   Node/Rule   Score`
+
+`    san-master   10`
+
+`    san-slave    5`
+
+`Resource Ordering Preferences`
+
+`   Resource    Action  Before/After    Action`
+
+`    group-zfs  starts  after group-ips starts`
+
+`    group-zfs  stops   before  stops`
+
+`Resource Colocation Preferences`
+
+`   Resource    Together/Apart  Score`
+
+`    group-luns Together    INFINITY `
+
+`    group-zfs  Together    INFINITY`
+
+`    scst   Together    INFINITY`
+
+-   under resources select enp24s0-ip and add/change following:
+
+`Resource Meta Attributes`
+
+`   Meta Attribute  Value`
+
+`    failure-timeout    15s`
+
+-   under resources select enp134s0-ip and add/change following:
+
+`Resource Meta Attributes`
+
+`   Meta Attribute  Value`
+
+`    failure-timeout    15s`
+
+-   under resources select group-luns and add/change following:
+
+`Resource Location Preferences`
+
+`   Node/Rule   Score`
+
+`    san-master   10`
+
+`    san-slave    5`
+
+`Resource Ordering Preferences`
+
+`   Resource    Action  Before/After    Action`
+
+`    scst   starts  before  starts`
+
+`    scst   stops   after group-luns stops`
+
+-   under resources select lun\* and add/change following:
+
+`Resource Meta Attributes`
+
+`   Meta Attribute  Value`
+
+`    failure-timeout    15s`
+
+-   under resources select group-zfs and add/change following:
+
+`Resource Location Preferences`
+
+`   Node/Rule   Score`
+
+`    san-master   10`
+
+`    san-slave    5`
+
+`Resource Ordering Preferences`
+
+`   Resource    Action  Before/After    Action`
+
+`    scst   stops   before  stops`
+
+`    scst   starts  after group-zfs starts`
+
+-   under resources select RAIDZ and add/change following:
+
+`Resource Meta Attributes`
+
+`   Meta Attribute  Value`
+
+`    failure-timeout    15s`
+
+-   under resources select scst and add/change following:
+
+`Resource Location Preferences`
+
+`   Node/Rule   Score`
+
+`    san-master   10`
+
+`    san-slave    5`
+
+-   note: you can set failure-timeout to 15s on groups instead of the single resources
+-   ensure you have the following modules in your /etc/modules
+
+`ib_isert`
+
+`ib_iser`
+
+`scst`
+
+`scst_vdisk`
+
+`iscsi-scst`
+
+`knem`
+
+-   reboot both nodes, your high availability SAN should be ready for production now (or your testing phase)
+
+#### Switch
+
+for L2 based RoCEv1 config
+
+-   ensure your used ports do not have any VLAN configuration, have disabled PFC and enabled (global) flow control, set to ETH mode, set MTU size to 4200 and set the correct speed (i.e. 56Gb)
+
+#### ESXi
+
+-   ensure your Mellanox VPI Card is set to Eth mode
+-   ensure rx tx pause is enabled (default)
+
+`esxcli network nic pauseParams list`
+
+-   add software iscsi adapter either on vsphere or on cli - just add, no configuration is needed (maybe a reboot is required)
+-   add iSER adapter(s) on cli (maybe a reboot is required)
+
+`esxcli rdma iser add`
+
+-   ensure your iSER adapters are in your esxi storage adapter list
+-   create a vmkernel standard-switch with one Port of your Mellanox Adapter (i.e. vmnic4)
+-   set an ip of your cluster floating IP address range (i.e. 10.10.101.2)
+-   set the vSwitch MTU size to 4200
+-   set the Port MTU size to 4200
+-   edit the iSER storage adapters and add the corresponding VMkernel port (each Port of your Mellanox Card will create a single iSER adapter, and you must link the corresponding VMkernel port, the naming scheme is not that obvious, if you select the wrong, esxi will fail and you can select the correct port by try and error)
+-   edit the iSER storage adapters and change the following advanced options:
+
+`LoginTimeout 60`
+
+`RecoveryTimeout 120`
+
+`NoopTimeout 30`
+
+`NoopInterval 60`
+
+-   edit the iSER storage adapters and add a dynamic target address which is corresponding to your vmkernel ip (i.e. 10.10.101.11 for 10.10.101.2)
+-   repeat for all your adapters, and then refresh your adapters
+-   now you should see your SCST LUNs under storage devices, create a new datastore -&gt; done, go drink a beer and be happy
+
+### Tuning
+
+This depends on your hardware, go play with the values
+
+-   create/modify /etc/modprobe.d/zfs.conf - this settings I have taken for my NVMe disks
+
+`options zfs zfs_vdev_scheduler=none`
+
+`options zfs zfs_vdev_async_write_min_active=8`
+
+`options zfs zfs_vdev_async_write_max_active=64`
+
+`options zfs zfs_vdev_sync_write_min_active=64`
+
+`options zfs zfs_vdev_sync_write_max_active=128`
+
+`options zfs zfs_vdev_sync_read_min_active=64`
+
+`options zfs zfs_vdev_sync_read_max_active=128`
+
+`options zfs zfs_vdev_async_read_min_active=64`
+
+`options zfs zfs_vdev_async_read_max_active=128`
+
+`options zfs zfs_vdev_scrub_min_active=48`
+
+`options zfs zfs_vdev_scrub_max_active=128`
+
+`options zfs zfs_txg_history=100`
+
+`options zfs zfs_top_maxinflight=320`
+
+`options zfs zfs_txg_timeout=5`
+
+`options zfs zfs_prefetch_disable=0`
+
+`options zfs zvol_threads=256`
+
+-   if your disks have PLP you can set
+
+`options zfs zfs_nocacheflush=1`
+
+-   because of the Xeon AVX offset reducing frequency some people report better performance in not using AVX and using SSSE3 instead because other tasks do have an impact on lowered frequency (I could not reproduce this behaviour), you can test it by hand
+
+`echo ssse3 > /sys/module/zcommon/parameters/zfs_fletcher_4_impl`
+
+`echo ssse3 > /sys/module/zfs/parameters/zfs_vdev_raidz_impl`
+
+-   you can play with the Mellanox tuning parameter if you have OFED installed, just type in bash either
+
+`mlnx_tune -p HIGH_THROUGHPUT`
+
+or
+
+`mlnx_tune -p LOW_LATENCY_VMA`
+
+-   set CPU governor to performance
+
+`sudo apt-get install cpufrequtils`
+
+`echo 'GOVERNOR=`“`performance`”`' | sudo tee /etc/default/cpufrequtils`
+
+`sudo systemctl disable ondemand`
+
+-   because of the esxi io scheduler you can get better performance in using multiple LUNs over one big LUN (yes, even if they are located on the same ZFS)
+-   esxi does not support *real* multipathing, but you can workaround this behaviour and increase performance by
+
+`esxcli storage nmp device list`
+
+`esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR`
+
+`esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops`
