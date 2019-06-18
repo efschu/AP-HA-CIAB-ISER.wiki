@@ -448,6 +448,14 @@ This depends on your hardware, go play with the values
 
 `echo ssse3 > /sys/module/zfs/parameters/zfs_vdev_raidz_impl`
 
+-   static IRQ assignments for the mellanox driver
+
+`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/irqbalance.sh`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/irqbalance.sh)
+
+`chmod +x irqbalance.sh`
+
+`./irqbalance.sh`
+
 -   you can play with the Mellanox tuning parameter if you have OFED installed, just type in bash either
 
 `mlnx_tune -p HIGH_THROUGHPUT`
