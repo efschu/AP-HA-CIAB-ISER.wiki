@@ -456,9 +456,9 @@ mlnx_tune -p LOW_LATENCY_VMA
 -   set CPU governor to performance
 
 ```
-sudo apt-get install cpufrequtils
-echo 'GOVERNOR=`“`performance`”`' | sudo tee /etc/default/cpufrequtils
-sudo systemctl disable ondemand
+sudo apt-get install cpufrequtils
+echo 'GOVERNOR="performance"' | sudo tee /etc/default/cpufrequtils
+sudo systemctl disable ondemand
 ```
 
 -   because of the esxi io scheduler you can get better performance in using multiple LUNs over one big LUN (yes, even if they are located on the same ZFS)
