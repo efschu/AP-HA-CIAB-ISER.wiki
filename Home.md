@@ -25,27 +25,23 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   ubuntu 18.04 (4.15.0-50-generic)
 -   MLNX_OFED_LINUX-4.3 (kernel inbox driver does not allow setting RoCE version, using version 4.5 brings up errors on building SCST, this maybe gets fixed in future)
 
-`Because all of my initiators and forsure the target `“`would`”` support RoCEv2, it automaticaly handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 on either initiator or target, but the inbox/OFED driver of my ConnectX-4 cards on the esxi hosts does not support setting the RoCE version manualy, so we `**`must`**` use the linux OFED driver to set this correctly.`
+```Because all of my initiators and forsure the target `“`would`”` support RoCEv2, it automaticaly handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 on either initiator or target, but the inbox/OFED driver of my ConnectX-4 cards on the esxi hosts does not support setting the RoCE version manualy, so we `**`must`**` use the linux OFED driver to set this correctly.```
 
 -   SCST 3.4
 
-`I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug, I `“`think`”` LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1, but as the design of not beeing run in kernelspace it produces higher load/lower performance`
+```I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug, I `“`think`”` LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1, but as the design of not beeing run in kernelspace it produces higher load/lower performance```
 
 -   ZFS 0.8
 
-`for it's reliability and `*`not`*` `*`bad`*` performance`
+```for it's reliability and `*`not`*` `*`bad`*` performance```
 
 -   Pacemaker and Corosync for cluster configuration:
 
-`stonith:fence_ipmilan`
-
-`ocf:heartbeat:IPaddr2`
-
-`ocf:heartbeat:ZFS`
-
-`ocf:heartbeat:scst_init`
-
-`ocf:heartbeat:SCSTLun`
+```stonith:fence_ipmilan
+ocf:heartbeat:IPaddr2
+ocf:heartbeat:ZFS
+ocf:heartbeat:scst_init
+ocf:heartbeat:SCSTLun```
 
 #### Design:
 
@@ -61,48 +57,40 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   setup ubuntu on both nodes
 -   install ZFS, either use *older* version of 18.04 repo
 
-`sudo apt-get install zfsutils-linux `
+```sudo apt-get install zfsutils-linux ```
 
 -   or add dkms ppa
 
-`sudo add-apt-repository ppa:jonathonf/zfs`
-
-`sudo apt-get update`
-
-`apt install zfs-dkms`
+```sudo add-apt-repository ppa:jonathonf/zfs
+sudo apt-get update
+apt install zfs-dkms```
 
 -   download an install MLNX_OFED_LINUX-4.3 on both nodes
 -   create/modify /etc/modprobe.d/mlx4_core.conf
 
-`options mlx4_core roce_mode=1`
+```options mlx4_core roce_mode=1```
 
 -   either download SCST sources or add the ppa on both nodes
 
-`add-apt-repository ppa:scst/3.4.x`
-
-`apt-get update`
-
-`apt-get install scstadmin scst-dkms`
+```add-apt-repository ppa:scst/3.4.x
+apt-get update
+apt-get install scstadmin scst-dkms```
 
 -   install RHEL cluster suite on both nodes
 
-`apt install pcs fence-agents`
+```apt install pcs fence-agents```
 
 -   start pacemaker/corosync on both nodes
 
-`systemctl enable pcsd`
-
-`systemctl enable corosync`
-
-`systemctl enable pacemaker`
-
-`systemctl start pcsd`
+```systemctl enable pcsd
+systemctl enable corosync
+systemctl enable pacemaker
+systemctl start pcsd```
 
 -   I'd like to use ifupdown over netplan.io
 
-`sudo apt install ifupdown`
-
-`sudo apt -y purge netplan.io`
+```sudo apt install ifupdown
+sudo apt -y purge netplan.io```
 
 
 
@@ -113,20 +101,18 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   edit /etc/systemd/resolved.conf and uncomment the following line and change to your DNS on both nodes
 
 
-`DNS=8.8.8.8 1.1.1.1 8.8.4.4`
+```DNS=8.8.8.8 1.1.1.1 8.8.4.4```
 
 
 -   restart resolved on both nodes
 
-`systemctl restart systemd-resolved.service`
+```systemctl restart systemd-resolved.service```
 
 -   get ocf:heartbeat:ZFS on both nodes
 
-`cd /usr/lib/ocf/resource.d/heartbeat/`
-
-`wget `[`https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS`](https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS)
-
-`chmod +x ZFS`
+```cd /usr/lib/ocf/resource.d/heartbeat/
+wget [`https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS`](https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS)
+chmod +x ZFS```
 
 -   I'm using a little modified version of ocf:heartbeat:SCSTLun create the file /usr/lib/ocf/resource.d/heartbeat/SCSTLun on both nodes (I have hardcoded the threads_num to my hardware, but you can do a little modification and use the output of nproc instead, therefor you must modify the following line and replace 32 with the output of nproc
 
