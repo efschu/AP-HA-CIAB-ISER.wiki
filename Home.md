@@ -1,6 +1,7 @@
 ISCSI/iSER HA NVMe SAN
 ======================
 active/passive high availability cluster in a box iser/iscsi san
+you may have a look here: https://github.com/ewwhite/zfs-ha/wiki
 ### Requirements
 
 This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SAN, focused on iSER (RDMA), but can be used for simple iSCSI too. It's just a writedown on what I have done on my particular hardware based of:
