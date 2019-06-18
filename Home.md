@@ -126,9 +126,13 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 
 `chmod +x ZFS`
 
+-   get ocf:heartbeat:SCSTLun on both nodes
+
 `wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun)
 
 `chmod +x /usr/lib/ocf/resource.d/heartbeat/SCSTLun`
+
+-   get ocf:heartbeat:scst_init on both nodes
 
 `wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init)
 
