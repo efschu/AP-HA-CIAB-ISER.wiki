@@ -204,6 +204,7 @@ passwd hacluster
 10.10.253.2     san-slave-heartbeat
 10.10.254.1     san-master
 10.10.254.2     san-slave
+```
 
 -   create cluster on primary node
 
