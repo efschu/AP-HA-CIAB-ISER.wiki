@@ -142,6 +142,7 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 
 ##### /etc/scst.conf
 
+-   I found ocf:heartbeat:SCSTTarget script but it did not work, and after a while I skipped to debug and wrote my own script create /usr/lib/ocf/resource.d/heartbeat/scst_init on both nodes
 -   this script only takes care of starting/stopping/monitoring scst, you have to setup your targets and portals configuration in /etc/scst.conf manualy on both nodes, change the target name/ip addresses to your specific
 
 `cd /etc/`
