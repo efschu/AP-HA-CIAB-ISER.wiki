@@ -475,7 +475,7 @@ or
 
 ### some results
 
--   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCI2 8x (in theroy the slot limitations are 4GB/s w/o overhead)
+-   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCI2 8x (in theroy the slot limitations are 4GB/s w/o overhead), all test were done with sync=always and compression=lz4 
 
 ![QD1](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie2x8_iser_silver_1_bw_iser.JPG)
 
