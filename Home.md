@@ -262,124 +262,99 @@ pcs resource create scst scst_init
 -   under cluster properties-&gt;advanced settings set cluster-recheck-interval to 15s
 -   under resources select group-ips and add/change following:
 
-`Resource Location Preferences`
-
-`   Node/Rule   Score`
-
-`    san-master   10`
-
-`    san-slave    5`
-
-`Resource Ordering Preferences`
-
-`   Resource    Action  Before/After    Action`
-
-`    group-zfs  starts  after group-ips starts`
-
-`    group-zfs  stops   before  stops`
-
-`Resource Colocation Preferences`
-
-`   Resource    Together/Apart  Score`
-
-`    group-luns Together    INFINITY `
-
-`    group-zfs  Together    INFINITY`
-
-`    scst   Together    INFINITY`
+```
+Resource Location Preferences
+   Node/Rule   Score
+    san-master   10
+    san-slave    5
+Resource Ordering Preferences
+   Resource    Action  Before/After    Action
+    group-zfs  starts  after group-ips starts
+    group-zfs  stops   before  stops
+Resource Colocation Preferences
+   Resource    Together/Apart  Score
+    group-luns Together    INFINITY 
+    group-zfs  Together    INFINITY
+    scst   Together    INFINITY
+```
 
 -   under resources select enp24s0-ip and add/change following:
 
-`Resource Meta Attributes`
-
-`   Meta Attribute  Value`
-
-`    failure-timeout    15s`
+```
+Resource Meta Attributes
+   Meta Attribute  Value
+    failure-timeout    15s
+```
 
 -   under resources select enp134s0-ip and add/change following:
 
-`Resource Meta Attributes`
-
-`   Meta Attribute  Value`
-
-`    failure-timeout    15s`
+```
+Resource Meta Attributes
+   Meta Attribute  Value
+    failure-timeout    15s
+```
 
 -   under resources select group-luns and add/change following:
 
-`Resource Location Preferences`
-
-`   Node/Rule   Score`
-
-`    san-master   10`
-
-`    san-slave    5`
-
-`Resource Ordering Preferences`
-
-`   Resource    Action  Before/After    Action`
-
-`    scst   starts  before  starts`
-
-`    scst   stops   after group-luns stops`
+```
+Resource Location Preferences
+   Node/Rule   Score
+    san-master   10
+    san-slave    5
+Resource Ordering Preferences
+   Resource    Action  Before/After    Action
+    scst   starts  before  starts
+    scst   stops   after group-luns stops
+```
 
 -   under resources select lun\* and add/change following:
 
-`Resource Meta Attributes`
-
-`   Meta Attribute  Value`
-
-`    failure-timeout    15s`
-
+```
+Resource Meta Attributes
+   Meta Attribute  Value
+    failure-timeout    15s
+```
 -   under resources select group-zfs and add/change following:
 
-`Resource Location Preferences`
-
-`   Node/Rule   Score`
-
-`    san-master   10`
-
-`    san-slave    5`
-
-`Resource Ordering Preferences`
-
-`   Resource    Action  Before/After    Action`
-
-`    scst   stops   before  stops`
-
-`    scst   starts  after group-zfs starts`
+```
+Resource Location Preferences
+   Node/Rule   Score
+    san-master   10
+    san-slave    5
+Resource Ordering Preferences
+   Resource    Action  Before/After    Action
+    scst   stops   before  stops
+    scst   starts  after group-zfs starts
+```
 
 -   under resources select RAIDZ and add/change following:
 
-`Resource Meta Attributes`
-
-`   Meta Attribute  Value`
-
-`    failure-timeout    15s`
+```
+Resource Meta Attributes
+   Meta Attribute  Value
+    failure-timeout    15s
+```
 
 -   under resources select scst and add/change following:
 
-`Resource Location Preferences`
-
-`   Node/Rule   Score`
-
-`    san-master   10`
-
-`    san-slave    5`
+```
+Resource Location Preferences
+   Node/Rule   Score
+    san-master   10
+    san-slave    5
+```
 
 -   note: you can set failure-timeout to 15s on groups instead of the single resources
 -   ensure you have the following modules in your /etc/modules
 
-`ib_isert`
-
-`ib_iser`
-
-`scst`
-
-`scst_vdisk`
-
-`iscsi-scst`
-
-`knem`
+```
+ib_isert
+ib_iser
+scst
+scst_vdisk
+iscsi-scst
+knem
+```
 
 -   reboot both nodes, your high availability SAN should be ready for production now (or your testing phase)
 
@@ -394,12 +369,16 @@ for L2 based RoCEv1 config
 -   ensure your Mellanox VPI Card is set to Eth mode
 -   ensure rx tx pause is enabled (default)
 
-`esxcli network nic pauseParams list`
+```
+esxcli network nic pauseParams list
+```
 
 -   add software iscsi adapter either on vsphere or on cli - just add, no configuration is needed (maybe a reboot is required)
 -   add iSER adapter(s) on cli (maybe a reboot is required)
 
-`esxcli rdma iser add`
+```
+esxcli rdma iser add
+```
 
 -   ensure your iSER adapters are in your esxi storage adapter list
 -   create a vmkernel standard-switch with one Port of your Mellanox Adapter (i.e. vmnic4)
@@ -409,13 +388,12 @@ for L2 based RoCEv1 config
 -   edit the iSER storage adapters and add the corresponding VMkernel port (each Port of your Mellanox Card will create a single iSER adapter, and you must link the corresponding VMkernel port, the naming scheme is not that obvious, if you select the wrong, esxi will fail and you can select the correct port by try and error)
 -   edit the iSER storage adapters and change the following advanced options:
 
-`LoginTimeout 60`
-
-`RecoveryTimeout 120`
-
-`NoopTimeout 30`
-
-`NoopInterval 60`
+```
+LoginTimeout 60
+RecoveryTimeout 120
+NoopTimeout 30
+NoopInterval 60
+```
 
 -   edit the iSER storage adapters and add a dynamic target address which is corresponding to your vmkernel ip (i.e. 10.10.101.11 for 10.10.101.2)
 -   repeat for all your adapters, and then refresh your adapters
@@ -427,80 +405,70 @@ This depends on your hardware, go play with the values
 
 -   create/modify /etc/modprobe.d/zfs.conf - this settings I have taken for my NVMe disks
 
-`options zfs zfs_vdev_scheduler=none`
-
-`options zfs zfs_vdev_async_write_min_active=8`
-
-`options zfs zfs_vdev_async_write_max_active=64`
-
-`options zfs zfs_vdev_sync_write_min_active=64`
-
-`options zfs zfs_vdev_sync_write_max_active=128`
-
-`options zfs zfs_vdev_sync_read_min_active=64`
-
-`options zfs zfs_vdev_sync_read_max_active=128`
-
-`options zfs zfs_vdev_async_read_min_active=64`
-
-`options zfs zfs_vdev_async_read_max_active=128`
-
-`options zfs zfs_vdev_scrub_min_active=48`
-
-`options zfs zfs_vdev_scrub_max_active=128`
-
-`options zfs zfs_txg_history=100`
-
-`options zfs zfs_top_maxinflight=320`
-
-`options zfs zfs_txg_timeout=5`
-
-`options zfs zfs_prefetch_disable=0`
-
-`options zfs zvol_threads=256`
+```
+options zfs zfs_vdev_scheduler=none
+options zfs zfs_vdev_async_write_min_active=8
+options zfs zfs_vdev_async_write_max_active=64
+options zfs zfs_vdev_sync_write_min_active=64
+options zfs zfs_vdev_sync_write_max_active=128
+options zfs zfs_vdev_sync_read_min_active=64
+options zfs zfs_vdev_sync_read_max_active=128
+options zfs zfs_vdev_async_read_min_active=64
+options zfs zfs_vdev_async_read_max_active=128
+options zfs zfs_vdev_scrub_min_active=48
+options zfs zfs_vdev_scrub_max_active=128
+options zfs zfs_txg_history=100
+options zfs zfs_top_maxinflight=320
+options zfs zfs_txg_timeout=5
+options zfs zfs_prefetch_disable=0
+options zfs zvol_threads=256
+```
 
 -   if your disks have PLP you can set
 
-`options zfs zfs_nocacheflush=1`
+```
+options zfs zfs_nocacheflush=1
+```
 
 -   because of the Xeon AVX offset reducing frequency some people report better performance in not using AVX and using SSSE3 instead because other tasks do have an impact on lowered frequency (I could not reproduce this behaviour), you can test it by hand
 
-`echo ssse3 > /sys/module/zcommon/parameters/zfs_fletcher_4_impl`
-
-`echo ssse3 > /sys/module/zfs/parameters/zfs_vdev_raidz_impl`
+```
+echo ssse3 > /sys/module/zcommon/parameters/zfs_fletcher_4_impl
+echo ssse3 > /sys/module/zfs/parameters/zfs_vdev_raidz_impl
+```
 
 -   static IRQ assignments for the mellanox driver
 
-`wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/irqbalance.sh`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/irqbalance.sh)
-
-`chmod +x irqbalance.sh`
-
-`./irqbalance.sh`
+```
+wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/irqbalance.sh
+chmod +x irqbalance.sh
+./irqbalance.sh
+```
 
 -   you can play with the Mellanox tuning parameter if you have OFED installed, just type in bash either
 
-`mlnx_tune -p HIGH_THROUGHPUT`
-
+```
+mlnx_tune -p HIGH_THROUGHPUT
 or
-
-`mlnx_tune -p LOW_LATENCY_VMA`
+mlnx_tune -p LOW_LATENCY_VMA
+```
 
 -   set CPU governor to performance
 
-`sudo apt-get install cpufrequtils`
-
-`echo 'GOVERNOR=`“`performance`”`' | sudo tee /etc/default/cpufrequtils`
-
-`sudo systemctl disable ondemand`
+```
+sudo apt-get install cpufrequtils
+echo 'GOVERNOR=`“`performance`”`' | sudo tee /etc/default/cpufrequtils
+sudo systemctl disable ondemand
+```
 
 -   because of the esxi io scheduler you can get better performance in using multiple LUNs over one big LUN (yes, even if they are located on the same ZFS)
 -   esxi does not support *real* multipathing, but you can workaround this behaviour and increase performance by
 
-`esxcli storage nmp device list`
-
-`esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR`
-
-`esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops`
+```
+esxcli storage nmp device list
+esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR
+esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops
+```
 
 ### some results
 
