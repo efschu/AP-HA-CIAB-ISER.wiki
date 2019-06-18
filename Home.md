@@ -128,6 +128,10 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 
 `chmod +x ZFS`
 
+-   I'm using a little modified version of ocf:heartbeat:SCSTLun create the file /usr/lib/ocf/resource.d/heartbeat/SCSTLun on both nodes (I have hardcoded the threads_num to my hardware, but you can do a little modification and use the output of nproc instead, therefor you must modify the following line and replace 32 with the output of nproc
+
+`echo 32 > "${ISCSI_BASE}/${OCF_RESKEY_target_iqn}/luns/${OCF_RESKEY_lun}/device/threads_num"`
+
 -   get ocf:heartbeat:SCSTLun on both nodes
 
 `wget `[`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun)
