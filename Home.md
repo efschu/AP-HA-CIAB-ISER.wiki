@@ -104,7 +104,7 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 
 
 
--   edit/create /etc/network/interface on secondary node
+-   edit/create /etc/network/interface on both nodes
 
 
 
