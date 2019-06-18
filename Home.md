@@ -138,7 +138,7 @@ systemctl restart systemd-resolved.service
 
 ```
 cd /usr/lib/ocf/resource.d/heartbeat/
-wget [`https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS`](https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS)
+wget https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS
 chmod +x ZFS
 ```
 
@@ -150,14 +150,14 @@ echo 32 > "${ISCSI_BASE}/${OCF_RESKEY_target_iqn}/luns/${OCF_RESKEY_lun}/device/
 -   get ocf:heartbeat:SCSTLun on both nodes
 
 ```
-wget [`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun)
+wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun
 chmod +x /usr/lib/ocf/resource.d/heartbeat/SCSTLun
 ```
 
 -   get ocf:heartbeat:scst_init on both nodes
 
 ```
-wget [`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init)
+wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init
 chmod +x /usr/lib/ocf/resource.d/heartbeat/scst_init
 ```
 
@@ -168,7 +168,7 @@ chmod +x /usr/lib/ocf/resource.d/heartbeat/scst_init
 
 ```
 cd /etc/
-wget [`https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf`](https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf)
+wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst.conf
 ```
 -   create your ZFS and zvols on primary node
 
