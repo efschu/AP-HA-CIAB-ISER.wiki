@@ -469,6 +469,8 @@ esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR
 esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops
 ```
 
+-   If you have multiple ZFS _arrays_ you can do some manual load balancing and split them across primary/secondary node with Resource Location Preferences, create a second ip-resource-group/zfs-group/lun-group, add a secondary scst target in scst.conf on both nodes and make the scst_init run on both nodes (clone)
+
 ### some results
 
 -   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCIe2 8x (in theroy the slot limitations are 4GB/s w/o overhead), all test were done with sync=always and compression=lz4 
