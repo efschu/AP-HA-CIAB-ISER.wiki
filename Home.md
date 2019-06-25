@@ -474,6 +474,23 @@ esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` 
 -   If you have multiple ZFS _arrays_ you can do some manual load balancing and split them across primary/secondary node with Resource Location Preferences, create a second ip-resource-group/zfs-group/lun-group, add a secondary scst target in scst.conf on both nodes and make the scst_init run on both nodes (clone)
 -   example configuration https://github.com/efschu/AP-HA-CIAB-ISER/blob/master/acitve-passive_passive-active_dual-zpool.cib.xml
 
+### zfs-auto-snapshot
+
+-   for additional data protection you can use zfs-auto-snapshot, but be sure there is always space left on your dataset
+```
+apt install zfs-auto-snapshot
+```
+-   if you want to be sure in not overcommiting your dataset, you can use my zfs-auto-delete-snapshot script, which will start deleting snapshots starting with oldest one until free space limit is reached or no snapshots are left
+```
+cd /usr/local/sbin/
+wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/zfs-auto-delete-snapshot.sh
+chmod +x zfs-auto-delete-snapshot.sh
+```
+-   you can run it manualy or create a cron job
+```
+cd /etc/cron.d/
+wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/zfs-auto-delete-snapshot
+```
 ### some results
 
 -   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCIe2 8x (in theroy the slot limitations are 4GB/s w/o overhead), all test were done with sync=always and compression=lz4 
