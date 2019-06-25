@@ -482,6 +482,7 @@ apt install zfs-auto-snapshot
 ```
 -   if you want to be sure in not overcommiting your dataset, you can use my zfs-auto-delete-snapshot script, which will start deleting snapshots starting with oldest one until free space limit is reached or no snapshots are left
 ```
+apt install bc
 cd /usr/local/sbin/
 wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/zfs-auto-delete-snapshot.sh
 chmod +x zfs-auto-delete-snapshot.sh
