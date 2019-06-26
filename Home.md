@@ -3,9 +3,9 @@ ISCSI/iSER HA NVMe SAN
 active/passive high availability cluster in a box iser/iscsi san
 
 1. [Requirements](#requirements)
-   1.1 [Hardware](#hardware)
-   1.2 [Software](#software)
-   1.3 [Design](#design)
+   1.1. [Hardware](#hardware)
+   1.2. [Software](#software)
+   1.3. [Design](#design)
 2. [Installation/Configuration](#installation/configuration)
     1. [SAN](#san)
      2. [Switch](#switch)
