@@ -2,17 +2,17 @@ ISCSI/iSER HA NVMe SAN
 ======================
 active/passive high availability cluster in a box iser/iscsi san
 
-[Requirements](#requirements)
-[Hardware](#hardware)
-[Software](#software)
-[Design](#design)
-[SAN](#san)
-[Switch](#switch)
-[ESXi](#esxi)
-[Tuning](#tuning)
-[active both controllers active/passive - passive/active](#active both controllers active/passive - passive/active)
-[zfs-auto-snapshot](#zfs-auto-snapshot)
-[some results](#some results)
+* [Requirements](#requirements)
+* [Hardware](#hardware)
+* [Software](#software)
+* [Design](#design)
+* [SAN](#san)
+* [Switch](#switch)
+* [ESXi](#esxi)
+* [Tuning](#tuning)
+* [active both controllers active/passive - passive/active](#active both controllers active/passive - passive/active)
+* [zfs-auto-snapshot](#zfs-auto-snapshot)
+* [some results](#some results)
 
 if you are aware of the difference between block i/o vs file i/o and do not want to use RoCE you may have a look here: https://github.com/ewwhite/zfs-ha/wiki ewwhite is using NFS, which is easier to install and to maintain
 ### Requirements
