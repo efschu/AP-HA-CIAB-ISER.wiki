@@ -471,7 +471,7 @@ esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` 
 
 ### active both controllers (active/passive - passive/active)
 
--   If you have multiple ZFS _arrays_ you can do some manual load balancing and split them across primary/secondary node with Resource Location Preferences, create a second ip-resource-group/zfs-group/lun-group, add a secondary scst target in scst.conf on both nodes and make the scst_init run on both nodes (clone)
+-   If you have multiple ZFS _arrays_ you can do some manual load balancing and split them across primary/secondary node with Resource Location Preferences, create a second ip-resource-group/zfs-group/lun-group, add a secondary scst target in scst.conf on both nodes and make the scst_init run on both nodes (clone) https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/acitve-passive_passive-active_dual-zpool.scst.conf
 -   example configuration https://github.com/efschu/AP-HA-CIAB-ISER/blob/master/acitve-passive_passive-active_dual-zpool.cib.xml
 
 ### zfs-auto-snapshot
