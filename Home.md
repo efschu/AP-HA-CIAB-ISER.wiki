@@ -11,7 +11,7 @@ active/passive high availability cluster in a box iser/iscsi san
     2. [Switch](#switch)
     3. [ESXi](#esxi)
 3. [Tuning](#tuning)
-4. [active both controllers active/passive - passive/active](#active-both-controllers-active/passive---passive/active)
+4. [active both controllers active/passive / passive/active](#active-both-controllers-active/passive-/-passive/active)
 5. [zfs-auto-snapshot](#zfs-auto-snapshot)
 6. [some results](#some-results)
 
@@ -482,7 +482,7 @@ esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR
 esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops
 ```
 
-### [active both controllers active/passive - passive/active]
+### [active both controllers active/passive / passive/active]
 
 -   If you have multiple ZFS _arrays_ you can do some manual load balancing and split them across primary/secondary node with Resource Location Preferences, create a second ip-resource-group/zfs-group/lun-group, add a secondary scst target in scst.conf on both nodes and make the scst_init run on both nodes (clone) 
 -   example configuration:
