@@ -142,26 +142,26 @@ wget https://github.com/skiselkov/stmf-ha/raw/master/heartbeat/ZFS
 chmod +x ZFS
 ```
 
--   I'm using a little modified version of ocf:heartbeat:SCSTLun create the file /usr/lib/ocf/resource.d/heartbeat/SCSTLun on both nodes (I have hardcoded the threads_num to my hardware, but you can do a little modification and use the output of nproc instead, therefor you must modify the following line and replace 32 with the output of nproc
+-   I'm using a little modified version of ```ocf:heartbeat:SCSTLun``` create the file /usr/lib/ocf/resource.d/heartbeat/SCSTLun on both nodes (I have hardcoded the threads_num to my hardware, but you can do a little modification and use the output of nproc instead, therefor you must modify the following line and replace 32 with the output of nproc
 
 ```
 echo 32 > "${ISCSI_BASE}/${OCF_RESKEY_target_iqn}/luns/${OCF_RESKEY_lun}/device/threads_num"
 ```
--   get ocf:heartbeat:SCSTLun on both nodes
+-   get ```ocf:heartbeat:SCSTLun``` on both nodes
 
 ```
 wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/SCSTLun
 chmod +x /usr/lib/ocf/resource.d/heartbeat/SCSTLun
 ```
 
--   get ocf:heartbeat:scst_init on both nodes
+-   get ```ocf:heartbeat:scst_init``` on both nodes
 
 ```
 wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/scst_init
 chmod +x /usr/lib/ocf/resource.d/heartbeat/scst_init
 ```
 
--   I found ocf:heartbeat:SCSTTarget script but it did not work, and after a while I skipped to debug and wrote my own script create /usr/lib/ocf/resource.d/heartbeat/scst_init on both nodes
+-   I found ```ocf:heartbeat:SCSTTarget``` script but it did not work, and after a while I skipped to debug and wrote my own script create /usr/lib/ocf/resource.d/heartbeat/scst_init on both nodes
 -   this script only takes care of starting/stopping/monitoring scst, you have to setup your targets and portals configuration in /etc/scst.conf manualy on both nodes, change the target name/ip addresses to your specific
 
 ##### /etc/scst.conf
