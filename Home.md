@@ -2,14 +2,14 @@ ISCSI/iSER HA NVMe SAN
 ======================
 active/passive high availability cluster in a box iser/iscsi san
 
-[[_TOC_]]
+1. [Hardware](#hardware)
 
 if you are aware of the difference between block i/o vs file i/o and do not want to use RoCE you may have a look here: https://github.com/ewwhite/zfs-ha/wiki ewwhite is using NFS, which is easier to install and to maintain
 ### Requirements
 
 This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SAN, focused on iSER (RDMA), but can be used for simple iSCSI too. It's just a writedown on what I have done on my particular hardware based of:
 
-#### Hardware:
+#### Hardware
 
 -   SuperStorage 2029P-DN2R24L (dual node cluster-in-a-box for 24 U.2 Hot-swap dual-port NVMes)
 -   node1 2x Intel(R) Xeon(R) Silver 4108 CPU @ 1.80GHz 16C/32T + 192GB 2400MHz DDR4 LRDIMM (primary node)
