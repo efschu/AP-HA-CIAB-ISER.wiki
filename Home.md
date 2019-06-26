@@ -134,7 +134,7 @@ DNS=8.8.8.8 1.1.1.1 8.8.4.4
 systemctl restart systemd-resolved.service
 ```
 
--   get ocf:heartbeat:ZFS on both nodes
+-   get ```ocf:heartbeat:ZFS``` on both nodes
 
 ```
 cd /usr/lib/ocf/resource.d/heartbeat/
