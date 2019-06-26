@@ -2,14 +2,24 @@ ISCSI/iSER HA NVMe SAN
 ======================
 active/passive high availability cluster in a box iser/iscsi san
 
-1. [Hardware](#hardware)
+[Requirements](#requirements)
+[Hardware](#hardware)
+[Software](#software)
+[Design](#design)
+[SAN](#san)
+[Switch](#switch)
+[ESXi](#esxi)
+[Tuning](#tuning)
+[active both controllers active/passive - passive/active](#active both controllers active/passive - passive/active)
+[zfs-auto-snapshot](#zfs-auto-snapshot)
+[some results](#some results)
 
 if you are aware of the difference between block i/o vs file i/o and do not want to use RoCE you may have a look here: https://github.com/ewwhite/zfs-ha/wiki ewwhite is using NFS, which is easier to install and to maintain
 ### Requirements
 
 This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SAN, focused on iSER (RDMA), but can be used for simple iSCSI too. It's just a writedown on what I have done on my particular hardware based of:
 
-#### Hardware
+##### Hardware
 
 -   SuperStorage 2029P-DN2R24L (dual node cluster-in-a-box for 24 U.2 Hot-swap dual-port NVMes)
 -   node1 2x Intel(R) Xeon(R) Silver 4108 CPU @ 1.80GHz 16C/32T + 192GB 2400MHz DDR4 LRDIMM (primary node)
@@ -22,7 +32,7 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   10x Samsung SSD PM1725a - dual ported NVMe with PLP (power loss protection)
 -   Mellanox ConnectX-4 VPI 100GbE on the initiator side
 
-#### Software:
+##### Software
 
 -   ubuntu 18.04 (4.15.0-50-generic)
 -   MLNX_OFED_LINUX-4.3 (kernel inbox driver does not allow setting RoCE version, using version 4.5 brings up errors on building SCST, this maybe gets fixed in future)
@@ -53,7 +63,7 @@ ocf:heartbeat:scst_init
 ocf:heartbeat:SCSTLun
 ```
 
-#### Design:
+#### Design
 
 -   in situation of primary node *death* (or maintenance) the secondary (*standby*) node will STONITH on primary node and take over ZFS pools, IPs and *exports* the SCST targets
 -   Lossless network either with Globalpause for L2 based RoCEv1 or with PFC (priority flow control) and ECN (explicit congestion notification) for L3 based RoCEv2
@@ -471,7 +481,7 @@ esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR
 esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops
 ```
 
-### active both controllers (active/passive - passive/active)
+### [active both controllers active/passive - passive/active]
 
 -   If you have multiple ZFS _arrays_ you can do some manual load balancing and split them across primary/secondary node with Resource Location Preferences, create a second ip-resource-group/zfs-group/lun-group, add a secondary scst target in scst.conf on both nodes and make the scst_init run on both nodes (clone) 
 -   example configuration:
@@ -497,7 +507,7 @@ chmod +x zfs-auto-delete-snapshot.sh
 cd /etc/cron.d/
 wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/zfs-auto-delete-snapshot
 ```
-### some results
+### [some results]
 
 -   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCIe2 8x (in theroy the slot limitations are 4GB/s w/o overhead), all test were done with sync=always and compression=lz4 
 
