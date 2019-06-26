@@ -33,6 +33,11 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   10x Samsung SSD PM1725a - dual ported NVMe with PLP (power loss protection)
 -   Mellanox ConnectX-4 VPI 100GbE on the initiator side
 
+Power usage for dual active controller (performance-governor) RAIDZ 5 disks each total of 10 disks:
+´´´Max: 284W
+Avg: 164W
+Idle: 130W´´´
+
 ##### Software
 
 -   ubuntu 18.04 (4.15.0-50-generic)
