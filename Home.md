@@ -475,7 +475,7 @@ esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` 
 -   example configuration:
 ```
 https://github.com/efschu/AP-HA-CIAB-ISER/blob/master/acitve-passive_passive-active_dual-zpool.cib.xml
-https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/acitve-passive_passive-active_dual-zpool.scst.conf
+https://github.com/efschu/AP-HA-CIAB-ISER/blob/master/acitve-passive_passive-active_dual-zpool.scst.conf
 ```
 ### zfs-auto-snapshot
 
