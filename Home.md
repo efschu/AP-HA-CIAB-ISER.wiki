@@ -71,7 +71,7 @@ ocf:heartbeat:SCSTLun
 -   for HA I'm using two Switches, two Network cards each, to have at least one path left if the other dies
 -   working cluster configuration with STONITH, this is important because ZFS is not cluster aware, so be sure (and test a lot!) there is no chance to have a split-brain situation
 
-### Installation/Configuration
+### Installation_Configuration
 
 #### SAN
 
