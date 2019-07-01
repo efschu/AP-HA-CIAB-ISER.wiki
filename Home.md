@@ -29,7 +29,7 @@ This guide describes the creation of a dual-node active/passive HA iSER/iSCSI SA
 -   each node has two internal nics directly connected “onboard” to each other, those are used for pacemaker/corosync
 -   each node has IPMI and two “external” 10GbE nics, those are used for configuration/maintenance and doing fence_ipmilan (STONITH)
 -   each node: 2x Mellanox ConnectX-3 Pro dual-ported 56GbE QSFP+
--   2x Mellanox SX6012 (eth upgraded) 56GbE QSFP+ (does not support ECN, so I can only do RoCEv1)
+-   2x Mellanox 56GbE QSFP+ Switches (which does not support ECN, so I can only do RoCEv1)
 -   10x Samsung SSD PM1725a - dual ported NVMe with PLP (power loss protection)
 -   Mellanox ConnectX-4 VPI 100GbE on the initiator side
 
