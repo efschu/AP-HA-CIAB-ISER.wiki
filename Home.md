@@ -408,10 +408,10 @@ esxcli rdma iser add
 -   edit the iSER storage adapters and change the following advanced options:
 
 ```
-LoginTimeout 60
-RecoveryTimeout 120
-NoopTimeout 30
-NoopInterval 60
+LoginTimeout 5
+RecoveryTimeout 1
+NoopTimeout 10
+NoopInterval 1
 ```
 
 -   edit the iSER storage adapters and add a dynamic target address which is corresponding to your vmkernel ip (i.e. 10.10.101.11 for 10.10.101.2)
@@ -514,6 +514,8 @@ esxcli storage nmp device list
 esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR
 esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops
 ```
+
+- test if you get better iops with delay ack disabled https://kb.vmware.com/s/article/1002598
 
 ### [active both controllers active_passive_passive_active]
 
