@@ -554,6 +554,25 @@ chmod +x zfs-auto-delete-snapshot.sh
 cd /etc/cron.d/
 wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/zfs-auto-delete-snapshot
 ```
+
+- for accessing VM data from the snapshots you have to install vmfs-tools (which does only support VMFS5 atm), clone the snapshot and mount it localy, then you can use scp e.g. to copy your VM data and access it
+```
+apt-get install vmfs-tools
+zfs list -t snapshot
+```
+choose your snapshot e.g. RAIDZ/vol-lun2@zfs-auto-snap_hourly-something-something
+```
+zfs clone RAIDZ/vol-lun2@zfs-auto-snap_hourly-something-something RAIDZ/some-clone-name
+mkdir /some-directory-name
+vmfs-fuse /dev/zvol/RAIDZ/some-clone-name-part1 /some-directory-name/
+cd /some-directory-name
+ls
+```
+access the data you are looking for, then (optional) delete the clone
+```
+zfs destroy RAIDZ/some-clone-name
+```
+
 ### [some results]
 
 -   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCIe2 8x (in theroy the slot limitations are 4GB/s w/o overhead), all test were done with sync=always and compression=lz4 
