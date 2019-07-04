@@ -46,13 +46,20 @@ Idle: 130W
 -   MLNX_OFED_LINUX-4.3 (kernel inbox driver does not allow setting RoCE version, using version 4.5 brings up errors on building SCST, this maybe gets fixed in future)
 
 ```
-Because all of my initiators and forsure the target would support RoCEv2, it automaticaly handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 on either initiator or target, but the inbox/OFED driver of my ConnectX-4 cards on the esxi hosts does not support setting the RoCE version manualy, so we must use the linux OFED driver to set this correctly.
+Because all of my initiators and forsure the target would support RoCEv2, it automaticaly
+handels RoCEv2, but my switches does not support ECN so I have to set RoCE version to 1 
+on either initiator or target, but the inbox/OFED driver of my ConnectX4 cards on the esxi 
+hosts does not support setting the RoCE version manualy, so we must use the linux OFED 
+driver to set this correctly.
 ```
 
 -   SCST 3.4
 
 ```
-I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug, I think LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1, but as the design of not beeing run in kernelspace it produces higher load/lower performance
+I'm using SCST over LIO because LIO is producing a lot of errors, which I wasnt able to debug,
+I think LIO has some problems using RoCEv1 (which sounds unlogical, but it's the best idea I 
+have). And forsure I'm using SCST over TGT, which I have tested and is working fine with RoCEv1,
+but as the design of not beeing run in kernelspace it produces higher load/lower performance.
 ```
 
 -   ZFS 0.8
