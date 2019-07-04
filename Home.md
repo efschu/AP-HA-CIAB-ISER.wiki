@@ -555,7 +555,7 @@ cd /etc/cron.d/
 wget https://raw.githubusercontent.com/efschu/AP-HA-CIAB-ISER/master/zfs-auto-delete-snapshot
 ```
 
-- for accessing VM data from the snapshots you **either** have to install vmfs-tools (which does only support VMFS5 atm), clone the snapshot and mount it localy, then you can use scp e.g. to copy your VM data and access it **or** export it to as seperate lun to an esxi host - you have to make a clone anyway
+- for accessing VM data from the snapshots you **either** have to install vmfs-tools (which does only support VMFS**5** atm), clone the snapshot and mount it localy, then you can use scp e.g. to copy your VM data and access it **or** export it to as seperate lun to an esxi host - you have to make a clone anyway
 ```
 apt-get install vmfs-tools
 zfs list -t snapshot
