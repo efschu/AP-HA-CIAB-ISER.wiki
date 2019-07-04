@@ -522,7 +522,8 @@ esxcli storage nmp device set --device `<naa_id>` --psp VMW_PSP_RR
 esxcli storage nmp psp roundrobin deviceconfig set --device `<naa_id>` --iops 1 --type iops
 ```
 
-- for tcp based iscsi test if you get better iops with delay ack disabled https://kb.vmware.com/s/article/1002598
+- for tcp based iscsi test if you get better iops with delay ack disabled for esxi: https://kb.vmware.com/s/article/1002598
+- on the linux side:
 ```
 echo 1 > /proc/sys/net/ipv4/tcp_low_latency
 ```
