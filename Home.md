@@ -143,8 +143,12 @@ sudo apt -y purge netplan.io
 
 
 
--   edit/create /etc/network/interface on both nodes
-
+-   edit/create /etc/network/interface on both nodes, example configuration:
+```
+https://github.com/efschu/AP-HA-CIAB-ISER/blob/master/interface_primary
+https://github.com/efschu/AP-HA-CIAB-ISER/blob/master/interface_secondary
+```
+-   note: for bringing up the interfaces correctly on boot I set some not used IP addresses
 
 
 -   edit /etc/systemd/resolved.conf and uncomment the following line and change to your DNS on both nodes
