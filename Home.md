@@ -452,6 +452,7 @@ options zfs zfs_top_maxinflight=320
 options zfs zfs_txg_timeout=5
 options zfs zfs_prefetch_disable=0
 options zfs zvol_threads=1024
+options zio_dva_throttle_enabled=0
 ```
 
 -   if your disks have PLP you can set
