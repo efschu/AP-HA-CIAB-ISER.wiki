@@ -583,55 +583,83 @@ zfs destroy RAIDZ/some-clone-name
 
 
 4k_rand_100_read
+
+
 ![4k_rand_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_rand_100_read.JPG)
 
 
 4k_rand_100_write
+
+
 ![4k_rand_100_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_rand_100_write.JPG)
 
 
 4k_seq_50_read
+
+
 ![4k_seq_50_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_seq_50_read.JPG)
 
 
 32k_rand_50_write
+
+
 ![32k_rand_50_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/32k_rand_50_write.JPG)
 
 
 32k_rand_75_write
+
+
 ![32k_rand_75_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/32k_rand_75_write.JPG)
 
 
 32k_seq_100_read
+
+
 ![32k_seq_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/32k_seq_100_read.JPG)
 
 
 256k_rand_100_write
+
+
 ![256k_rand_100_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/256k_rand_100_write.JPG)
 
 
 256k_seq_100_read
+
+
 ![256k_seq_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/256k_seq_100_read.JPG)
 
 
 256k_seq_100_write
+
+
 ![256k_seq_100_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/256k_seq_100_write.JPG)
 
 
 -   some single vm atto runs
+
+
 pcie3x16_iser_silver_1_bw
+
+
 ![pcie3x16_iser_silver_1_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_1_bw.JPG)
 
 
 pcie3x16_iser_silver_4_bw
+
+
 ![pcie3x16_iser_silver_4_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_4_bw.JPG)
 
 
 pcie3x16_iser_silver_10_bw
+
+
 ![pcie3x16_iser_silver_10_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_10_bw.JPG)
 
 
 pcie3x16_iser_silver_256_bw
+
+
 ![pcie3x16_iser_silver_256_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_256_bw.JPG)
 
 
