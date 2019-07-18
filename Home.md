@@ -579,7 +579,7 @@ zfs destroy RAIDZ/some-clone-name
 ```
 
 ### [some results]
--   these test were done on 3-way esxi 6.7 cluster while it was loaded quiet well (~70%), so these tests were not maxing out the san for 100% - but a good indicator on how it performs (on production) - the iometer bench was done from all three hosts parallel - except the single 4k latency run
+-   these test were done on 3-way esxi 6.7 cluster while the hosts were loaded quiet well (~70%), so these tests were not maxing out the san for 100% - but a good indicator on how it performs (on production) - the iometer bench was done from all three hosts parallel - except the single 4k latency run
 
 single_4k_read
 
