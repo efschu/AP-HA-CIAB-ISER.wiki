@@ -580,6 +580,8 @@ zfs destroy RAIDZ/some-clone-name
 
 ### [some results]
 -   these test were done on 3-way esxi 6.7 cluster while it was loaded quiet well (~70%), the iometer bench was done from all three hosts parallel
+
+
 4k_rand_100_read
 ![4k_rand_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_rand_100_read.JPG)
 4k_rand_100_write
