@@ -579,7 +579,12 @@ zfs destroy RAIDZ/some-clone-name
 ```
 
 ### [some results]
--   these test were done on 3-way esxi 6.7 cluster while it was loaded quiet well (~70%), the iometer bench was done from all three hosts parallel
+-   these test were done on 3-way esxi 6.7 cluster while it was loaded quiet well (~70%), the iometer bench was done from all three hosts parallel - except the single 4k latency run
+
+single_4k_read
+
+
+![single_4k_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/single_4k_read.JPG)
 
 
 4k_rand_100_read
