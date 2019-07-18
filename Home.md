@@ -579,6 +579,22 @@ zfs destroy RAIDZ/some-clone-name
 ```
 
 ### [some results]
+-   these test were done on 3-way esxi 6.7 cluster while it was loaded quiet well (~70%), the iometer bench was done from all three hosts parallel
+
+![4k_rand_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_rand_100_read.JPG)
+![4k_rand_100_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_rand_100_write.JPG)
+![4k_seq_50_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/4k_seq_50_read.JPG)
+![32k_rand_50_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/32k_rand_50_write.JPG)
+![32k_rand_75_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/32k_rand_75_write.JPG)
+![32k_seq_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/32k_seq_100_read.JPG)
+![256k_rand_100_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/256k_rand_100_write.JPG)
+![256k_seq_100_read](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/256k_seq_100_read.JPG)
+![256k_seq_100_write](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/256k_seq_100_write.JPG)
+![pcie3x16_iser_silver_1_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_1_bw.JPG)
+![pcie3x16_iser_silver_4_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_4_bw.JPG)
+![pcie3x16_iser_silver_10_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_10_bw.JPG)
+![pcie3x16_iser_silver_256_bw](https://github.com/efschu/AP-HA-CIAB-ISER/raw/master/pcie3x16_iser_silver_256_bw.JPG)
+
 
 -   my testlab initiator was based on old LGA1366 platform with 2x E5620 192GB ram esxi6.7 and a Mellanox Connect X4 VPI @ PCIe2 8x (in theroy the slot limitations are 4GB/s w/o overhead), all test were done with sync=always and compression=lz4 
 
